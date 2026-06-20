@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Executive Risk Summary</title>
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-white min-h-screen flex flex-col">
+
+  <!-- ========== HEADER (semantic) ========== -->
+  <header class="border-b border-gray-800/60">
+    <nav aria-label="Global" class="mx-auto flex max-w-7xl items-center justify-between p-4 lg:px-8">
+      <div class="flex lg:flex-1">
+        <a href="#" class="-m-1.5 p-1.5 flex items-center gap-2">
+          <i class="fas fa-shield-alt text-indigo-400 text-2xl"></i>
+          <span class="text-xl font-semibold tracking-tight">Risk<span class="text-indigo-400">AI</span></span>
+        </a>
+      </div>
+      <!-- desktop nav -->
+      <div class="hidden lg:flex lg:gap-x-8">
+        <a href="#" class="text-sm font-medium text-gray-300 hover:text-white transition">Dashboard</a>
+        <a href="#" class="text-sm font-medium text-gray-300 hover:text-white transition">Scans</a>
+        <a href="#" class="text-sm font-medium text-indigo-400 border-b-2 border-indigo-400 pb-1">AI Summary</a>
+        <a href="#" class="text-sm font-medium text-gray-300 hover:text-white transition">Assets</a>
+      </div>
+      
+      <!-- mobile toggle -->
+      <div class="flex lg:hidden">
+        <button id="mobileMenuBtn" class="text-gray-400 hover:text-white text-2xl">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </nav>
+    <!-- mobile dropdown -->
+    <div id="mobileMenu" class="hidden lg:hidden px-4 pb-4 flex flex-col gap-2 bg-gray-900/80 backdrop-blur-sm">
+      <a href="#" class="text-gray-300 hover:text-white py-1">Dashboard</a>
+      <a href="#" class="text-gray-300 hover:text-white py-1">Scans</a>
+      <a href="#" class="text-indigo-400 font-semibold py-1">AI Summary</a>
+      <a href="#" class="text-gray-300 hover:text-white py-1">Assets</a>
+      <hr class="border-gray-700">
+      <a href="#" class="text-white bg-indigo-600 text-center rounded-lg py-2">+ New Report</a>
+    </div>
+  </header>
+
+  <!-- ========== MAIN (semantic) ========== -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+    <!-- page intro -->
+    <section class="text-center mb-10">
+      <h1 class="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-indigo-300 to-purple-300 bg-clip-text text-transparent">AI Executive Risk Summary</h1>
+    </section>
+    <div class="grid lg:grid-cols-5 gap-8">
+
+      <!-- ===== LEFT: FORM (article) ===== -->
+      <article class="lg:col-span-2 bg-gray-900/70 backdrop-blur-sm rounded-3xl p-6 md:p-8 border border-gray-800 shadow-2xl">
+        <h2 class="text-2xl font-semibold flex items-center gap-2 mb-6"><i class="fas fa-sliders-h text-indigo-400"></i> Risk Inputs</h2>
+
+        <form id="riskForm" novalidate>
+          <!-- Vulnerability -->
+          <div class="mb-5">
+            <label for="vuln" class="block text-sm font-medium text-gray-300 mb-1">Vulnerability <span class="text-red-400">*</span></label>
+            <input type="text" id="vuln" name="vuln" required placeholder="e.g. Exposed RDP Service" 
+                   class="w-full p-3 rounded-xl bg-gray-800/80 border border-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-white placeholder-gray-500">
+            <div id="vulnError" class="text-red-400 text-xs mt-1 hidden">Please describe the vulnerability.</div>
+          </div>
+
+          <!-- Likelihood -->
+          <div class="mb-5">
+            <label for="likelihood" class="block text-sm font-medium text-gray-300 mb-1">Likelihood (1–10) <span class="text-red-400">*</span></label>
+            <input type="number" id="likelihood" name="likelihood" min="1" max="10" required placeholder="5"
+                   class="w-full p-3 rounded-xl bg-gray-800/80 border border-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-white placeholder-gray-500">
+            <div id="likeError" class="text-red-400 text-xs mt-1 hidden">Enter a number between 1 and 10.</div>
+          </div>
+
+          <!-- Impact -->
+          <div class="mb-5">
+            <label for="impact" class="block text-sm font-medium text-gray-300 mb-1">Impact (1–10) <span class="text-red-400">*</span></label>
+            <input type="number" id="impact" name="impact" min="1" max="10" required placeholder="7"
+                   class="w-full p-3 rounded-xl bg-gray-800/80 border border-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-white placeholder-gray-500">
+            <div id="impactError" class="text-red-400 text-xs mt-1 hidden">Enter a number between 1 and 10.</div>
+          </div>
+
+          <!-- Notes -->
+          <div class="mb-6">
+            <label for="notes" class="block text-sm font-medium text-gray-300 mb-1">Additional Notes</label>
+            <textarea id="notes" rows="4" placeholder="Optional context, assets affected, etc."
+                      class="w-full p-3 rounded-xl bg-gray-800/80 border border-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-white placeholder-gray-500 resize-y"></textarea>
+          </div>
+
+          <!-- Buttons: generate + export txt (only) -->
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="generateBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 transition rounded-xl py-3 font-semibold shadow-lg shadow-indigo-600/20">
+              <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate Summary
+            </button>
+            <button type="button" id="exportTxtBtn" class="flex-1 bg-gray-700 hover:bg-gray-600 transition rounded-xl py-3 font-semibold">
+              <i class="fas fa-file-export mr-2"></i> Export .txt
+            </button>
+          </div>
+          <!-- removed: save, load, file input, localstorage buttons -->
+          <aside class="mt-4 text-sm text-gray-500 border-t border-gray-800 pt-4 flex justify-center">
+            <span><i class="fas fa-info-circle mr-1"></i> Reports are ephemeral · export to keep a copy</span>
+          </aside>
+        </form>
+      </article>
+
+      <!-- ===== RIGHT: OUTPUT (aside + section) ===== -->
+      <aside class="lg:col-span-3 bg-gradient-to-br from-indigo-900/50 to-purple-900/50 rounded-3xl p-6 md:p-8 border border-indigo-800/40 backdrop-blur-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-2xl font-semibold flex items-center gap-2"><i class="fas fa-brain text-purple-300"></i> AI Output</h2>
+          <span id="riskBadge" class="hidden bg-red-600/90 text-white px-4 py-1 rounded-full text-sm font-medium shadow-lg shadow-red-600/20">
+            <i class="fas fa-triangle-exclamation mr-1"></i> RISK
+          </span>
+        </div>
+
+        <!-- output article -->
+        <article id="outputArea" class="mt-2 bg-black/30 rounded-2xl p-5 min-h-[280px] border border-white/5 leading-relaxed text-gray-200 whitespace-pre-wrap font-mono text-sm overflow-auto max-h-[500px]">
+          <span class="text-gray-400 flex items-center gap-2"><i class="fas fa-circle-notch fa-spin text-indigo-300"></i> Waiting for analysis...</span>
+        </article>
+
+        <!-- quick stats (array methods demo - dynamic, but no persistence) -->
+        <section class="mt-6 grid grid-cols-3 gap-3 text-center">
+          <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+            <div class="text-xs text-gray-400 uppercase">Score</div>
+            <div id="scoreDisplay" class="text-2xl font-bold text-indigo-300">—</div>
+          </div>
+          <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+            <div class="text-xs text-gray-400 uppercase">Risk Level</div>
+            <div id="riskLevelDisplay" class="text-xl font-semibold text-yellow-300">—</div>
+          </div>
+          <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+            <div class="text-xs text-gray-400 uppercase">Reports Generated</div>
+            <div id="reportCountDisplay" class="text-2xl font-bold text-purple-300">0</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ===== history placeholder (array methods demo, no storage) ===== -->
+    <section class="mt-12 bg-gray-900/40 rounded-3xl p-6 border border-gray-800">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-semibold flex items-center gap-2"><i class="fas fa-clock-rotate-left text-indigo-400"></i> Session History</h3>
+        <button id="clearHistoryBtn" class="text-sm text-red-400 hover:text-red-300 transition"><i class="fas fa-trash-can mr-1"></i> Clear</button>
+      </div>
+      <div id="historyList" class="flex flex-wrap gap-3 text-sm">
+        <span class="text-gray-500 italic">No reports generated this session.</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER (semantic) ========== -->
+  <footer class="border-t border-gray-800/60 text-center p-6 text-gray-500 text-sm">
+    <p>Vulnerability Tracker © 2026
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- JS: ES module with Gemini, no localStorage, no file read     -->
+  <script type="module">
+    // ----- imports -----
+    import { GoogleGenAI } from "https://esm.run/@google/genai";
+
+    // ----- DOM refs -----
+    const vulnInput = document.getElementById('vuln');
+    const likeInput = document.getElementById('likelihood');
+    const impactInput = document.getElementById('impact');
+    const notesInput = document.getElementById('notes');
+    const outputDiv = document.getElementById('outputArea');
+    const riskBadge = document.getElementById('riskBadge');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const riskLevelDisplay = document.getElementById('riskLevelDisplay');
+    const reportCountDisplay = document.getElementById('reportCountDisplay');
+    const historyList = document.getElementById('historyList');
+    const form = document.getElementById('riskForm');
+    const exportTxtBtn = document.getElementById('exportTxtBtn');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    // error elements
+    const vulnError = document.getElementById('vulnError');
+    const likeError = document.getElementById('likeError');
+    const impactError = document.getElementById('impactError');
+
+    // ----- Gemini client (replace with your key) -----
+    const API_KEY = 'API KEY GOES HERE';  // <-- replace with actual key
+    const ai = new GoogleGenAI({ apiKey: API_KEY });
+
+    // ----- session state (no persistence) -----
+    let currentSummary = '';
+    let currentScore = 0;
+    let sessionReports = []; // array of { vuln, likelihood, impact, notes, summary, score, timestamp }
+    let reportCounter = 0;
+
+    // ----- update history UI (array methods: map, filter, reduce) -----
+    function updateHistoryUI() {
+      reportCountDisplay.textContent = sessionReports.length;
+      if (sessionReports.length === 0) {
+        historyList.innerHTML = `<span class="text-gray-500 italic">No reports generated this session.</span>`;
+        return;
+      }
+      // sort by timestamp descending (newest first)
+      const sorted = [...sessionReports].sort((a, b) => b.timestamp - a.timestamp);
+      // show latest 5
+      const latest = sorted.slice(0, 5);
+      historyList.innerHTML = latest.map((r, idx) => {
+        const date = new Date(r.timestamp).toLocaleTimeString();
+        return `<span class="bg-gray-800/70 px-4 py-2 rounded-full border border-gray-700 flex items-center gap-2">
+                  <i class="fas fa-file-alt text-indigo-400 text-xs"></i>
+                  <strong>${r.vuln || 'Untitled'}</strong>
+                  <span class="text-gray-400 text-xs">${date}</span>
+                  <span class="text-xs ${r.score > 60 ? 'text-red-400' : 'text-yellow-300'}">${r.score}/100</span>
+                </span>`;
+      }).join('');
+    }
+
+    // ----- set risk badge & level -----
+    function updateRiskUI(score) {
+      currentScore = score;
+      scoreDisplay.textContent = score || '—';
+      if (score === 0 || !score) {
+        riskBadge.classList.add('hidden');
+        riskLevelDisplay.textContent = '—';
+        return;
+      }
+      riskBadge.classList.remove('hidden');
+      if (score >= 70) {
+        riskLevelDisplay.textContent = '🔴 Critical';
+        riskLevelDisplay.className = 'text-xl font-semibold text-red-400';
+      } else if (score >= 40) {
+        riskLevelDisplay.textContent = '🟠 High';
+        riskLevelDisplay.className = 'text-xl font-semibold text-orange-400';
+      } else if (score >= 20) {
+        riskLevelDisplay.textContent = '🟡 Medium';
+        riskLevelDisplay.className = 'text-xl font-semibold text-yellow-300';
+      } else {
+        riskLevelDisplay.textContent = '🟢 Low';
+        riskLevelDisplay.className = 'text-xl font-semibold text-green-400';
+      }
+    }
+
+    // ----- generate summary (call Gemini) -----
+    async function generateSummary() {
+      const vuln = vulnInput.value.trim();
+      const likelihood = likeInput.value.trim();
+      const impact = impactInput.value.trim();
+      const notes = notesInput.value.trim();
+
+      // validation (JS + HTML5)
+      let valid = true;
+      if (!vuln) { vulnError.classList.remove('hidden'); valid = false; } else { vulnError.classList.add('hidden'); }
+      if (!likelihood || isNaN(likelihood) || likelihood < 1 || likelihood > 10) { likeError.classList.remove('hidden'); valid = false; } else { likeError.classList.add('hidden'); }
+      if (!impact || isNaN(impact) || impact < 1 || impact > 10) { impactError.classList.remove('hidden'); valid = false; } else { impactError.classList.add('hidden'); }
+      if (!valid) return;
+
+      const likeNum = Number(likelihood);
+      const impNum = Number(impact);
+      const score = likeNum * impNum;
+      updateRiskUI(score);
+      outputDiv.innerHTML = `<span class="text-indigo-300"><i class="fas fa-spinner fa-pulse mr-2"></i>Generating executive summary...</span>`;
+
+      const prompt = `
+        You are a Cybersecurity Executive Analyst.
+        Generate sections:
+        Executive Summary
+        Risk Classification
+        Business Impact
+        Recommended Actions
+        Keep it concise and professional.
+        Do not use markdown formatting. Use plain text with line breaks.
+        Inputs:
+        Vulnerability: ${vuln}
+        Likelihood: ${likelihood}/10
+        Impact: ${impact}/10
+        Calculated Score: ${score}/100
+        Notes: ${notes}
+        Use professional executive language.
+      `;
+
+      try {
+        const response = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: prompt
+        });
+        const text = response.text || 'No response text.';
+        currentSummary = text;
+        outputDiv.innerHTML = text;
+        // store in session
+        const reportEntry = {
+          vuln,
+          likelihood: likeNum,
+          impact: impNum,
+          notes,
+          summary: text,
+          score,
+          timestamp: Date.now()
+        };
+        sessionReports.push(reportEntry);
+        updateHistoryUI();
+        // update report counter
+        reportCounter++;
+      } catch (err) {
+        console.error(err);
+        outputDiv.innerHTML = `<span class="text-red-400"><i class="fas fa-circle-exclamation mr-2"></i>AI generation failed. Check API key or network.</span>`;
+        currentSummary = '';
+      }
+    }
+
+    // ----- export as .txt (File API) -----
+    function exportAsTxt() {
+      if (!currentSummary) {
+        alert('Generate a summary first.');
+        return;
+      }
+      const vuln = vulnInput.value.trim() || 'Untitled';
+      const content = `=== AI EXECUTIVE RISK SUMMARY ===\n\nVulnerability: ${vuln}\nScore: ${currentScore}/100\nGenerated: ${new Date().toLocaleString()}\n\n${currentSummary}\n\n--- end ---`;
+      const blob = new Blob([content], { type: 'text/plain' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `risk-summary-${Date.now()}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    // ----- clear session history -----
+    function clearHistory() {
+      if (sessionReports.length === 0) return;
+      if (confirm('Clear all reports from this session?')) {
+        sessionReports = [];
+        updateHistoryUI();
+        // reset output and badge
+        outputDiv.innerHTML = `<span class="text-gray-400 flex items-center gap-2"><i class="fas fa-circle-notch fa-spin text-indigo-300"></i> History cleared.</span>`;
+        currentSummary = '';
+        updateRiskUI(0);
+        riskBadge.classList.add('hidden');
+      }
+    }
+
+    // ----- event listeners -----
+    // submit form
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      generateSummary();
+    });
+
+    // export txt
+    exportTxtBtn.addEventListener('click', exportAsTxt);
+
+    // clear history
+    clearHistoryBtn.addEventListener('click', clearHistory);
+
+    // mobile menu toggle
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // ===== init =====
+    updateRiskUI(0);
+    updateHistoryUI();
+
+    // change event on likelihood/impact update score preview
+    [likeInput, impactInput].forEach(inp => {
+      inp.addEventListener('change', () => {
+        const l = Number(likeInput.value) || 0;
+        const i = Number(impactInput.value) || 0;
+        const score = l * i;
+        scoreDisplay.textContent = score || '—';
+        if (score > 0) {
+          riskBadge.classList.remove('hidden');
+          if (score >= 70) riskLevelDisplay.textContent = '🔴 Critical';
+          else if (score >= 40) riskLevelDisplay.textContent = '🟠 High';
+          else if (score >= 20) riskLevelDisplay.textContent = '🟡 Medium';
+          else riskLevelDisplay.textContent = '🟢 Low';
+        } else {
+          riskBadge.classList.add('hidden');
+          riskLevelDisplay.textContent = '—';
+        }
+      });
+    });
+
+    // attach generate to window for inline use
+    window.generateSummary = generateSummary;
+  </script>
+</body>
+</html>
